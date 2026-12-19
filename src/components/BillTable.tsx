@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { StatusChip } from "@/components/StatusChip";
+import { RowActions } from "@/components/RowActions";
 import { UtilityIcon } from "@/components/UtilityIcon";
 import { dateLabel, monthLabel, rs } from "@/lib/format";
 import { UTILITY_LABEL, type Bill } from "@/lib/types";
@@ -22,10 +22,11 @@ export function BillTable({ bills }: { bills: Bill[] }) {
         {bills.map((b) => {
           const period = b.billing_month ? monthLabel(b.billing_month) : dateLabel(b.created_at.slice(0, 10));
           return (
-            <li key={b.id}>
+            <li key={b.id} className="relative">
+              <RowActions bill={b} />
               <Link
                 href={`/bills/${b.id}`}
-                className={`group grid min-h-[64px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-[#f8fafb] md:gap-x-4 md:px-5 ${COLS}`}
+                className={`group grid min-h-[64px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-3 pl-4 pr-14 transition-colors hover:bg-[#f8fafb] md:gap-x-4 md:pl-5 md:pr-16 ${COLS}`}
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <UtilityIcon utility={b.utility} size={38} />
@@ -41,7 +42,6 @@ export function BillTable({ bills }: { bills: Bill[] }) {
                 <span className="flex flex-col items-end gap-1 md:w-[130px] md:flex-row md:items-center md:justify-between">
                   <span className="num text-[14px] font-medium md:hidden">{rs(b.total_amount)}</span>
                   <StatusChip status={b.status} />
-                  <ChevronRight size={16} className="hidden text-mute transition-transform group-hover:translate-x-0.5 md:block" />
                 </span>
               </Link>
             </li>

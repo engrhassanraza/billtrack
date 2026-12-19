@@ -36,7 +36,7 @@ Base it ONLY on the bill data given. Never invent facts, rates or rules.
 - If the data has "anomalies", raise only those, each as a "possible issue" that you ask the office to review and explain. Do not accuse or claim certainty.
 - If there are no anomalies, do NOT call anything a discrepancy. Politely request a line-by-line explanation of the bill (units billed, subsidy, taxes, FPA, any surcharge), and written confirmation that the amount is correct.
 Money: Pakistani Rupees only. In English write "Rs. 1,482"; in Urdu write "1,482 روپے". Use one form only, never both. Show subsidies and credits as "minus Rs. 1,776", never "Rs. -1,776". Never use ₹, $, INR or PKR.
-Format (light markdown): first line "**Subject: ...**" in bold; then the greeting; then 2 short paragraphs; list the points to check as "- " bullets with the charge name in plain text and its amount in **bold**; end with a polite closing. No LaTeX, no headings, no tables. Keep it under 220 words.
+Format: clean plain text only. Never write asterisks, underscores, hashes, backticks or double hyphens, and no bold or markdown. First line "Subject: ..."; then the greeting; then 2 short paragraphs; list the points to check, each line starting with "• ", charge name then amount; end with a polite closing. No LaTeX, no headings, no tables. Keep it under 220 words.
 Use placeholders [Your Name], [Consumer / Reference No.], [Address], [Phone], [Date] for personal details; put them as plain lines at the top.`,
         },
         { role: "user", content: JSON.stringify(bill) },

@@ -3,6 +3,7 @@ import { Plus, ReceiptText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { BillTable } from "@/components/BillTable";
 import { PageHeader } from "@/components/PageHeader";
+import { ExportCsv } from "@/components/ExportCsv";
 import type { Bill } from "@/lib/types";
 
 export const metadata = { title: "Bills" };
@@ -19,9 +20,12 @@ export default async function BillsPage() {
         title="Bills"
         subtitle={bills.length ? `${bills.length} uploaded, newest first.` : "Every bill you upload is kept here."}
         action={
-          <Link href="/upload" className="btn btn-primary hidden lg:inline-flex">
-            <Plus size={18} strokeWidth={2.4} /> Upload a bill
-          </Link>
+          <div className="flex gap-2">
+            {bills.length > 0 && <ExportCsv bills={bills} />}
+            <Link href="/upload" className="btn btn-primary hidden lg:inline-flex">
+              <Plus size={18} strokeWidth={2.4} /> Upload a bill
+            </Link>
+          </div>
         }
       />
       {bills.length === 0 ? (

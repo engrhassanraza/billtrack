@@ -3,12 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Download, MessageCircle, FileWarning, X, Loader2, Copy, Check, RefreshCw, Trash2 } from "lucide-react";
+import { Download, MessageCircle, FileWarning, X, Loader2, Copy, Check, RefreshCw, Trash2, Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Markdown } from "@/components/Markdown";
+import { EditBill } from "@/components/EditBill";
+import { ShareMenu } from "@/components/ShareMenu";
+import type { Bill } from "@/lib/types";
 
-export function BillActions({ billId, filePath, hasAnomalies }: { billId: string; filePath: string; hasAnomalies: boolean }) {
+export function BillActions({ bill, autoEdit = false }: { bill: Bill; autoEdit?: boolean }) {
   const router = useRouter();
+  const billId = bill.id;
+  const filePath = bill.file_path;
+  const hasAnomalies = bill.anomalies.length > 0;
+  const [editing_bill, setEditingBill] = useState(autoEdit);
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState<"en" | "ur">("en");
   const [draft, setDraft] = useState("");
@@ -54,6 +61,10 @@ export function BillActions({ billId, filePath, hasAnomalies }: { billId: string
         <Link href={`/assistant?bill=${billId}`} className="btn btn-primary flex-1 sm:flex-none">
           <MessageCircle size={17} /> Ask the assistant
         </Link>
+        <button className="btn btn-ghost flex-1 sm:flex-none" onClick={() => setEditingBill(true)}>
+          <Pencil size={17} /> Edit details
+        </button>
+        <ShareMenu bill={bill} />
         <button
           className="btn btn-ghost flex-1 sm:flex-none"
           onClick={() => {
@@ -64,12 +75,14 @@ export function BillActions({ billId, filePath, hasAnomalies }: { billId: string
           <FileWarning size={17} /> Draft a complaint
         </button>
         <button className="btn btn-ghost flex-1 sm:flex-none" onClick={() => window.print()}>
-          <Download size={17} /> Save as PDF
+          <Download size={17} /> Download report
         </button>
         <button onClick={remove} aria-label="Delete this bill" title="Delete this bill" className="btn btn-ghost !px-3.5 text-mute hover:!text-err">
           <Trash2 size={17} />
         </button>
       </div>
+
+      {editing_bill && <EditBill bill={bill} onClose={() => setEditingBill(false)} />}
 
       {open && (
         <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Complaint draft">

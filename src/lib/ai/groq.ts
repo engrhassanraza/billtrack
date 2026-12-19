@@ -33,7 +33,16 @@ export const pkr = (s: string) =>
     .replace(/₹\s?/g, "Rs. ")
     .replace(/\b(?:PKR|INR)\.?\s?(?=\d)/g, "Rs. ")
     .replace(/(\d[\d,]*(?:\.\d+)?)\s?(?:PKR|INR)\b/g, "Rs. $1")
-    .replace(/\n{3,}/g, "\n\n");
+    // markdown symbols -> clean text (the UI adds its own emphasis)
+    .replace(/^[ \t]*([-_*=])\1{2,}[ \t]*$/gm, "") // rules like --- or ***
+    .replace(/\*\*|__|`+/g, "")
+    .replace(/^[ \t]*#{1,6}[ \t]*/gm, "")
+    .replace(/^[ \t]*[-*][ \t]+/gm, "• ")
+    .replace(/\s--+\s/g, " – ")
+    .replace(/\*(?=\S)([^*\n]+?)\*/g, "$1")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
 // Groq retires models from time to time (llama-3.3-70b-versatile is gone), so try a short chain.
 const CHAT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];

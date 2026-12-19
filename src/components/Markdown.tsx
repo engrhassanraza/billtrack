@@ -1,63 +1,65 @@
 import type { ReactNode } from "react";
 
-/** Tiny, dependency-free renderer for chat replies: paragraphs, "-"/"*" bullets, "1." lists, **bold**. */
+/**
+ * Renders clean chat / letter text. The model is told to send NO markdown symbols, so emphasis
+ * is added here: rupee amounts are bold, and so is a "Subject:" line. Any stray ** is hidden.
+ */
+const MONEY = /(Rs\.\s?-?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?روپے)/g;
+
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={i} className="font-semibold text-ink">
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      part.replace(/\*\*/g, "")
-    )
-  );
+  return text
+    .replace(/\*\*|__|`/g, "")
+    .split(MONEY)
+    .map((part, i) =>
+      i % 2 === 1 ? (
+        <strong key={i} className="font-semibold text-ink">
+          {part}
+        </strong>
+      ) : (
+        part
+      )
+    );
 }
 
 export function stripMarkdown(src: string) {
   return src
-    .replace(/\*\*/g, "")
+    .replace(/\*\*|__|`/g, "")
     .replace(/^\s*[-*•]\s+/gm, "")
     .replace(/^\s*#+\s*/gm, "")
     .trim();
 }
 
+const SUBJECT = /^(subject|موضوع)\s*[:：]/i;
+
 export function Markdown({ text, className = "" }: { text: string; className?: string }) {
   const blocks: ReactNode[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
+  let items: string[] = [];
   const flush = () => {
-    if (!list) return;
-    const Tag = list.ordered ? "ol" : "ul";
+    if (!items.length) return;
     blocks.push(
-      <Tag key={blocks.length} className={`my-1.5 space-y-1 ps-5 ${list.ordered ? "list-decimal" : "list-disc"} marker:text-brand`}>
-        {list.items.map((it, i) => (
+      <ul key={blocks.length} className="my-1.5 space-y-1 ps-5 marker:text-brand [list-style:disc]">
+        {items.map((it, i) => (
           <li key={i} className="ps-0.5">
             {inline(it)}
           </li>
         ))}
-      </Tag>
+      </ul>
     );
-    list = null;
+    items = [];
   };
 
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    const bullet = line.match(/^[-*•]\s+(.*)$/);
-    const num = line.match(/^\d+[.)]\s+(.*)$/);
-    if (bullet || num) {
-      const ordered = !!num;
-      if (!list || list.ordered !== ordered) {
-        flush();
-        list = { ordered, items: [] };
-      }
-      list.items.push((bullet ?? num)![1]);
+    const bullet = line.match(/^[-*•]\s+(.*)$/) ?? line.match(/^\d+[.)]\s+(.*)$/);
+    if (bullet) {
+      items.push(bullet[1]);
       continue;
     }
     flush();
     if (!line) continue;
-    const heading = line.match(/^#{1,4}\s+(.*)$/);
     blocks.push(
-      <p key={blocks.length} className={`my-1.5 first:mt-0 ${heading ? "font-semibold text-ink" : ""}`}>
-        {inline(heading ? heading[1] : line)}
+      <p key={blocks.length} className={`my-1.5 first:mt-0 ${SUBJECT.test(line) ? "font-semibold text-ink" : ""}`}>
+        {inline(line.replace(/^#{1,4}\s+/, ""))}
       </p>
     );
   }

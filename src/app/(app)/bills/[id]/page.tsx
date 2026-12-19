@@ -11,8 +11,15 @@ import { UTILITY_LABEL, type Bill } from "@/lib/types";
 
 export const metadata = { title: "Bill details" };
 
-export default async function BillPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BillPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ edit?: string }>;
+}) {
   const { id } = await params;
+  const { edit } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const supabase = await createClient();
@@ -83,7 +90,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
 
           {ready && (
             <>
-              <BillActions billId={bill.id} filePath={bill.file_path} hasAnomalies={flagged} />
+              <BillActions bill={bill} autoEdit={edit === "1"} />
 
               {flagged ? (
                 <section className="rounded-2xl border border-[#f0d9a8] bg-signal-soft p-5">
