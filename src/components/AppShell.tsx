@@ -3,22 +3,43 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, LayoutGrid, ReceiptText, MessageCircle, Plus, LogOut, UserRound, X } from "lucide-react";
+import { ArrowLeft, BarChart3, LayoutGrid, ReceiptText, MessageCircle, Plus, LogOut, Settings, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 
 const NAV = [
   { href: "/dashboard", label: "Overview", Icon: LayoutGrid },
   { href: "/bills", label: "Bills", Icon: ReceiptText },
+  { href: "/analytics", label: "Analytics", Icon: BarChart3 },
   { href: "/assistant", label: "Assistant", Icon: MessageCircle },
 ];
+
+function Avatar({ initials, url, size, className = "" }: { initials: string; url: string | null; size: number; className?: string }) {
+  return (
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold ${className}`} style={{ width: size, height: size, fontSize: size * 0.33 }}>
+      {url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={url} alt="" className="h-full w-full object-cover" /> : initials}
+    </span>
+  );
+}
 
 function useActive() {
   const path = usePathname();
   return (href: string) => path === href || path.startsWith(href + "/");
 }
 
-export function AppShell({ name, email, initials, children }: { name: string; email: string; initials: string; children: React.ReactNode }) {
+export function AppShell({
+  name,
+  email,
+  initials,
+  avatarUrl = null,
+  children,
+}: {
+  name: string;
+  email: string;
+  initials: string;
+  avatarUrl?: string | null;
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const active = useActive();
   const [sheet, setSheet] = useState(false);
@@ -58,13 +79,14 @@ export function AppShell({ name, email, initials, children }: { name: string; em
         </nav>
 
         <div className="mt-auto border-t border-white/10 pt-4">
-          <div className="flex items-center gap-3 px-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[12px] font-semibold">{initials}</span>
-            <div className="min-w-0">
+          <Link href="/settings" aria-label="Settings" className={`flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors ${active("/settings") ? "bg-white/10" : "hover:bg-white/5"}`}>
+            <Avatar initials={initials} url={avatarUrl} size={36} className="bg-white/10" />
+            <div className="min-w-0 flex-1">
               <p className="truncate text-[13.5px] font-medium">{name}</p>
               <p className="truncate text-[12px] text-white/50">{email}</p>
             </div>
-          </div>
+            <Settings size={16} className="shrink-0 text-white/45" />
+          </Link>
           <button onClick={signOut} className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[14px] text-white/65 hover:bg-white/5 hover:text-white">
             <LogOut size={18} /> Sign out
           </button>
@@ -111,7 +133,7 @@ export function AppShell({ name, email, initials, children }: { name: string; em
           <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-5 pb-8">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white">{initials}</span>
+                <Avatar initials={initials} url={avatarUrl} size={44} className="bg-ink text-white" />
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{name}</p>
                   <p className="truncate text-[13px] text-mute">{email}</p>
@@ -120,6 +142,14 @@ export function AppShell({ name, email, initials, children }: { name: string; em
               <button aria-label="Close" onClick={() => setSheet(false)} className="flex h-11 w-11 items-center justify-center text-mute">
                 <X size={20} />
               </button>
+            </div>
+            <div className="mb-3 grid grid-cols-2 gap-2">
+              <Link href="/analytics" onClick={() => setSheet(false)} className="btn btn-ghost">
+                <BarChart3 size={18} /> Analytics
+              </Link>
+              <Link href="/settings" onClick={() => setSheet(false)} className="btn btn-ghost">
+                <Settings size={18} /> Settings
+              </Link>
             </div>
             <button onClick={signOut} className="btn btn-ghost w-full">
               <LogOut size={18} /> Sign out

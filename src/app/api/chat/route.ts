@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { groqChat } from "@/lib/ai/groq";
+import { analyticsFacts } from "@/lib/analytics";
+import type { Bill } from "@/lib/types";
 
 export const maxDuration = 30;
 
@@ -29,6 +31,14 @@ export async function POST(req: Request) {
     .in("status", ["analyzed", "needs_review"])
     .order("billing_month", { ascending: false })
     .limit(8);
+  // Every analyzed bill, so the assistant can answer monthly / yearly / per-utility cost questions.
+  const { data: all } = await supabase
+    .from("bills")
+    .select("utility,status,billing_month,created_at,total_amount,units,unit_label,line_items")
+    .in("status", ["analyzed", "needs_review"])
+    .order("billing_month", { ascending: false })
+    .limit(500);
+  const analytics = JSON.stringify(analyticsFacts((all ?? []) as unknown as Bill[])).slice(0, 14000);
   let focus: unknown = null;
   if (billId) {
     const { data } = await supabase.from("bills").select(cols).eq("id", billId).single();
@@ -48,6 +58,9 @@ Your bill total is Rs. 1,482 for 72 units.
 Use ONLY the bill data below. If something is not in the data, say you don't have it. Do not invent tariff rates or tax rules.
 You are not a financial or legal advisor. When something looks unusual, call it a "possible issue" and suggest confirming with the utility provider. Never state that a bill is definitely wrong.
 If the user wants a complaint, tell them to use the "Generate Complaint" button on the bill results page.
+
+SPENDING ANALYTICS (all amounts in Rs., grouped by year, month and utility; "original" = bill total minus tax and extra charges; "extra" = surcharges and fees): ${analytics}
+For questions about monthly or yearly cost, tax, extra charges, a single utility (electricity, gas, water, internet), averages, highest month or comparisons, answer from SPENDING ANALYTICS. Use the exact numbers given, add them up carefully, and name the month and utility. If a month or utility has no bills in the data, say no bill was uploaded for it.
 
 CURRENT BILL (if any): ${JSON.stringify(focus)}
 RECENT BILLS: ${JSON.stringify(recent ?? [])}`;
