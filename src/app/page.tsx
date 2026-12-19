@@ -1,10 +1,11 @@
 ﻿import Link from "next/link";
-import { ArrowRight, Check, Mic, ShieldCheck, TriangleAlert, Upload, ScanLine, Calculator, MessageCircle } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck, TriangleAlert, Upload, ScanLine, Calculator, MessageCircle } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { BillSvg } from "@/components/BillArt";
 import { HeroStack } from "@/components/HeroStack";
 import { CountUp, Reveal } from "@/components/motion";
 import { UtilityIcon } from "@/components/UtilityIcon";
+import { VoiceDemo } from "@/components/VoiceDemo";
 import type { Utility } from "@/lib/types";
 
 const CHARGES = ["Cost of electricity", "GST", "Fuel price adjustment (FPA)", "Fixed charges", "Electricity duty", "PTV fee", "Meter rent", "Sewerage", "Conservancy", "Late payment surcharge", "Monthly package", "Advance income tax"];
@@ -193,14 +194,7 @@ export default function Landing() {
                   <div>
                     <h3 className="text-[24px] font-semibold">Ask in Urdu or English</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-white/70">Type or tap the mic. Answers use only what&apos;s on your bills, and call anything unusual a possible issue, not a verdict.</p>
-                    <div className="mt-5 inline-flex items-center gap-3 rounded-full bg-white/10 py-2 pl-2 pr-4">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand"><Mic size={17} /></span>
-                      <span className="flex h-6 items-center gap-1" aria-hidden="true">
-                        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-                          <span key={i} className="wave-bar h-full w-1 rounded-full bg-signal" style={{ animationDelay: `${i * 0.12}s` }} />
-                        ))}
-                      </span>
-                    </div>
+                    <VoiceDemo />
                   </div>
                   <div dir="rtl" className="flex flex-col gap-3">
                     <p className="urdu self-start rounded-2xl rounded-tr-sm bg-white/12 px-4 py-1 text-[16px]">میرا بل پچھلے مہینے سے زیادہ کیوں ہے؟</p>
