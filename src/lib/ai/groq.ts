@@ -1,0 +1,72 @@
+const BASE = "https://api.groq.com/openai/v1";
+
+export interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+function groqError(status: number, what: string) {
+  if (status === 401 || status === 403) return "The Groq API key was rejected. Check GROQ_API_KEY in your environment and restart the server.";
+  if (status === 429) return "Groq is rate-limited right now. Wait a minute and try again.";
+  return `Groq ${what} failed (${status}). Try again in a moment.`;
+}
+
+function key() {
+  const k = process.env.GROQ_API_KEY;
+  if (!k) throw new Error("GROQ_API_KEY is not configured");
+  return k;
+}
+
+// Groq retires models from time to time (llama-3.3-70b-versatile is gone), so try a short chain.
+const CHAT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
+
+export async function groqChat(messages: ChatMessage[], opts: { temperature?: number; maxTokens?: number } = {}) {
+  const configured = process.env.GROQ_MODEL?.trim();
+  const models = [...new Set([configured, ...CHAT_MODELS].filter(Boolean) as string[])];
+  let lastStatus = 0;
+  for (const model of models) {
+    const isOss = model.startsWith("openai/gpt-oss");
+    let res: Response;
+    try {
+      res = await fetch(`${BASE}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${key()}` },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: opts.temperature ?? 0.3,
+          // reasoning models spend part of the budget thinking; leave room for the answer
+          max_tokens: (opts.maxTokens ?? 700) + (isOss ? 600 : 0),
+          ...(isOss ? { reasoning_effort: "low", include_reasoning: false } : {}),
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+    } catch {
+      lastStatus = 0;
+      continue;
+    }
+    lastStatus = res.status;
+    if (res.status === 404 || res.status === 400) continue; // model gone / not allowed -> next
+    if (!res.ok) throw new Error(groqError(res.status, "chat"));
+    const data = await res.json();
+    const text = (data?.choices?.[0]?.message?.content as string | undefined)?.trim();
+    if (text) return text;
+  }
+  throw new Error(groqError(lastStatus, "chat"));
+}
+
+export async function groqTranscribe(audio: Blob, language: "en" | "ur") {
+  const form = new FormData();
+  form.append("file", audio, "audio.webm");
+  form.append("model", process.env.GROQ_STT_MODEL || "whisper-large-v3-turbo");
+  form.append("language", language);
+  form.append("response_format", "json");
+  const res = await fetch(`${BASE}/audio/transcriptions`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${key()}` },
+    body: form,
+  });
+  if (!res.ok) throw new Error(groqError(res.status, "transcription"));
+  const data = await res.json();
+  return (data?.text as string | undefined)?.trim() ?? "";
+}

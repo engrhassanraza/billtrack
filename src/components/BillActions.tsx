@@ -1,0 +1,173 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Download, MessageCircle, FileWarning, X, Loader2, Copy, Check, RefreshCw, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+export function BillActions({ billId, filePath, hasAnomalies }: { billId: string; filePath: string; hasAnomalies: boolean }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [lang, setLang] = useState<"en" | "ur">("en");
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  async function generate(l: "en" | "ur") {
+    setLang(l);
+    setBusy(true);
+    setError(null);
+    setDraft("");
+    try {
+      const res = await fetch("/api/complaint", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ billId, lang: l }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Could not generate the draft");
+      setDraft(j.draft);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not generate the draft");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    if (!confirm("Delete this bill and its file? This cannot be undone.")) return;
+    const supabase = createClient();
+    await supabase.storage.from("bills").remove([filePath]);
+    await supabase.from("bills").delete().eq("id", billId);
+    router.replace("/bills");
+    router.refresh();
+  }
+
+  return (
+    <>
+      <div className="no-print flex flex-wrap gap-2">
+        <Link href={`/assistant?bill=${billId}`} className="btn btn-primary flex-1 sm:flex-none">
+          <MessageCircle size={17} /> Ask the assistant
+        </Link>
+        <button
+          className="btn btn-ghost flex-1 sm:flex-none"
+          onClick={() => {
+            setOpen(true);
+            if (!draft) generate(lang);
+          }}
+        >
+          <FileWarning size={17} /> Draft a complaint
+        </button>
+        <button className="btn btn-ghost flex-1 sm:flex-none" onClick={() => window.print()}>
+          <Download size={17} /> Save as PDF
+        </button>
+        <button onClick={remove} aria-label="Delete this bill" title="Delete this bill" className="btn btn-ghost !px-3.5 text-mute hover:!text-err">
+          <Trash2 size={17} />
+        </button>
+      </div>
+
+      {open && (
+        <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Complaint draft">
+          <div className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl">
+            <div className="flex items-center justify-between border-b border-line px-5 py-3">
+              <h2 className="text-[19px] font-semibold">Complaint draft</h2>
+              <button aria-label="Close" onClick={() => setOpen(false)} className="-mr-2 flex h-11 w-11 items-center justify-center text-mute">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-5 py-4">
+              <p className="mb-3 rounded-xl bg-signal-soft px-3 py-2 text-[12.5px] text-signal-ink">
+                AI-written draft. Fill in your details and check every point against your bill before you send it.
+                {!hasAnomalies && " No issues were flagged on this bill, so the draft may be generic."}
+              </p>
+              <div className="mb-3 inline-flex rounded-full bg-paper p-1" role="group" aria-label="Language">
+                {(["en", "ur"] as const).map((l) => (
+                  <button
+                    key={l}
+                    aria-pressed={lang === l}
+                    onClick={() => generate(l)}
+                    disabled={busy}
+                    className={`min-h-9 rounded-full px-4 text-[13px] font-semibold ${lang === l ? "bg-ink text-white" : "text-mute"}`}
+                  >
+                    {l === "en" ? "English" : "اردو"}
+                  </button>
+                ))}
+              </div>
+              {busy && (
+                <p className="flex items-center gap-2 py-8 text-[14px] text-mute">
+                  <Loader2 className="animate-spin" size={18} /> Writing the draft…
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="rounded-xl bg-err-soft px-3 py-2 text-[13px] text-err">
+                  {error}
+                </p>
+              )}
+              {draft && (
+                <textarea
+                  dir={lang === "ur" ? "rtl" : "ltr"}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  className={`h-72 w-full resize-none rounded-xl border border-line p-3 text-[14px] leading-relaxed outline-none focus:border-brand ${lang === "ur" ? "urdu" : ""}`}
+                />
+              )}
+            </div>
+            <div className="flex gap-2 border-t border-line px-5 py-3">
+              <button className="btn btn-ghost flex-1" disabled={busy} onClick={() => generate(lang)}>
+                <RefreshCw size={16} /> Regenerate
+              </button>
+              <button
+                className="btn btn-primary flex-1"
+                disabled={!draft}
+                onClick={async () => {
+                  await navigator.clipboard.writeText(draft);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                }}
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : "Copy draft"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function RetryAnalysis({ billId }: { billId: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function retry() {
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/bills/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ billId }),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      setError(j.error || "Analysis failed again.");
+    }
+    router.refresh();
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <button className="btn btn-primary w-full sm:w-auto" disabled={busy} onClick={retry}>
+        {busy ? <Loader2 size={17} className="animate-spin" /> : <RefreshCw size={17} />} Analyze again
+      </button>
+      {error && (
+        <p role="alert" className="text-[13px] text-err">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
