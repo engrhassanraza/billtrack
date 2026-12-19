@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CloudUpload, FileText, X, Loader2, TriangleAlert, ArrowRight, Check } from "lucide-react";
+import { Camera, CloudUpload, FileText, X, Loader2, TriangleAlert, ArrowRight, Check } from "lucide-react";
 import { UtilityIcon } from "@/components/UtilityIcon";
 import { createClient } from "@/lib/supabase/client";
 import { UTILITY_LABEL, type Utility } from "@/lib/types";
@@ -13,9 +13,27 @@ const UTILITIES: Utility[] = ["electricity", "gas", "water", "internet"];
 
 type Phase = "idle" | "uploading" | "analyzing" | "failed";
 
+/** Phone photos are often 5-12 MB. Shrink to ~2200px JPEG so they upload fast and stay under the limit. */
+async function shrinkPhoto(f: File): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+    const scale = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+    if (!blob) return f;
+    return new File([blob], `bill-photo-${new Date().toISOString().slice(0, 10)}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return f;
+  }
+}
+
 export function UploadFlow() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [utility, setUtility] = useState<Utility>("electricity");
   const [file, setFile] = useState<File | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -136,9 +154,26 @@ export function UploadFlow() {
           </span>
           <p className="text-[16px] font-semibold">Drop your bill here</p>
           <p className="text-[13px] text-mute">PDF, JPG or PNG · up to 8 MB</p>
-          <button type="button" className="btn btn-ghost mt-2" disabled={locked} onClick={() => inputRef.current?.click()}>
-            Choose a file
-          </button>
+          <div className="mt-2 flex w-full max-w-xs flex-col gap-2 sm:w-auto sm:max-w-none sm:flex-row">
+            <button type="button" className="btn btn-ghost" disabled={locked} onClick={() => inputRef.current?.click()}>
+              Choose a file
+            </button>
+            <button type="button" className="btn btn-primary lg:hidden" disabled={locked} onClick={() => cameraRef.current?.click()}>
+              <Camera size={18} /> Take a photo
+            </button>
+          </div>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) pick(await shrinkPhoto(f));
+            }}
+          />
           <input
             ref={inputRef}
             type="file"
