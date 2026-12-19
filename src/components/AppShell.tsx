@@ -10,8 +10,8 @@ import { createClient } from "@/lib/supabase/client";
 const NAV = [
   { href: "/dashboard", label: "Overview", Icon: LayoutGrid },
   { href: "/bills", label: "Bills", Icon: ReceiptText },
-  { href: "/analytics", label: "Analytics", Icon: BarChart3 },
   { href: "/assistant", label: "Assistant", Icon: MessageCircle },
+  { href: "/analytics", label: "Analytics", Icon: BarChart3 },
 ];
 
 function Avatar({ initials, url, size, className = "" }: { initials: string; url: string | null; size: number; className?: string }) {
