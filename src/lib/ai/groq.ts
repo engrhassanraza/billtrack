@@ -18,7 +18,22 @@ function key() {
 }
 
 /** Pakistani format: models drift to ₹ / INR / PKR; always show "Rs. 1,482". */
-const pkr = (s: string) => s.replace(/₹\s?/g, "Rs. ").replace(/\b(?:PKR|INR)\.?\s?(?=\d)/g, "Rs. ");
+export const pkr = (s: string) =>
+  s
+    // LaTeX / math markup -> plain text
+    .replace(/\\\[|\\\]|\\\(|\\\)|\$\$/g, "")
+    .replace(/\\text\{\s*([^}]*)\}/g, "$1")
+    .replace(/\\times/g, "×")
+    .replace(/\\approx/g, "≈")
+    .replace(/\\div/g, "÷")
+    .replace(/\\(?:cdot)/g, "×")
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1 / $2")
+    .replace(/\\%/g, "%")
+    // currency -> "Rs. 1,482"
+    .replace(/₹\s?/g, "Rs. ")
+    .replace(/\b(?:PKR|INR)\.?\s?(?=\d)/g, "Rs. ")
+    .replace(/(\d[\d,]*(?:\.\d+)?)\s?(?:PKR|INR)\b/g, "Rs. $1")
+    .replace(/\n{3,}/g, "\n\n");
 
 // Groq retires models from time to time (llama-3.3-70b-versatile is gone), so try a short chain.
 const CHAT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
