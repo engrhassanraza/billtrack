@@ -144,13 +144,13 @@ export function Assistant({ billId, billLabel }: { billId?: string; billLabel?: 
     }
   }
 
-  const Chips = ({ className = "" }: { className?: string }) => (
-    <div className={`flex flex-wrap gap-2 ${className}`}>
+  const Chips = ({ className = "flex flex-wrap" }: { className?: string }) => (
+    <div className={`gap-2 ${className}`}>
       {t.chips.map((c) => (
         <button
           key={c}
           onClick={() => send(c)}
-          className="min-h-10 rounded-full border border-line bg-white px-4 text-[13.5px] font-medium transition hover:border-brand hover:text-brand"
+          className={`min-h-11 min-w-0 rounded-xl border border-line bg-white px-3 py-1.5 text-[13px] font-medium leading-snug transition hover:border-brand hover:text-brand lg:rounded-full lg:px-4 lg:text-[13.5px] ${rtl ? "urdu !leading-[2]" : ""}`}
         >
           {c}
         </button>
@@ -159,9 +159,9 @@ export function Assistant({ billId, billLabel }: { billId?: string; billLabel?: 
   );
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <section dir={rtl ? "rtl" : "ltr"} className="panel flex h-[calc(100dvh-12rem)] min-h-[420px] flex-col overflow-hidden lg:h-[calc(100dvh-6.5rem)]">
-        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <section dir={rtl ? "rtl" : "ltr"} className="panel flex h-[calc(100dvh-12rem)] min-h-[380px] min-w-0 flex-col overflow-hidden lg:h-[calc(100dvh-6.5rem)]">
+        <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-signal">
               <Sparkles size={19} />
@@ -189,7 +189,7 @@ export function Assistant({ billId, billLabel }: { billId?: string; billLabel?: 
           </div>
         </header>
 
-        <div ref={scrollRef} className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-5" aria-live="polite">
+        <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden px-3 py-4 sm:px-4 sm:py-5" aria-live="polite">
           <Bubble role="assistant" urdu={rtl}>
             {t.greeting}
           </Bubble>
@@ -207,10 +207,10 @@ export function Assistant({ billId, billLabel }: { billId?: string; billLabel?: 
               </div>
             </div>
           )}
-          {messages.length === 0 && <Chips className="mt-2 lg:hidden" />}
+          {messages.length === 0 && <Chips className="mt-auto grid grid-cols-2 pt-2 lg:hidden" />}
         </div>
 
-        <div className="border-t border-line p-3">
+        <div className="border-t border-line p-2.5 sm:p-3">
           {error && (
             <p role="alert" className="mb-2 rounded-xl bg-err-soft px-3 py-2 text-[12.5px] text-err">
               {error}
@@ -230,20 +230,21 @@ export function Assistant({ billId, billLabel }: { billId?: string; billLabel?: 
               placeholder={transcribing ? "…" : t.placeholder}
               disabled={transcribing}
               maxLength={1000}
-              className={`min-h-12 flex-1 rounded-xl border border-[#d3dae1] bg-white px-4 text-[15px] outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgba(11,122,117,0.18)] ${rtl ? "urdu !leading-normal" : ""}`}
+              dir="auto"
+              className={`h-12 w-0 min-w-0 flex-1 rounded-xl border border-[#d3dae1] bg-white px-3 text-[16px] placeholder:text-[14px] sm:px-4 sm:placeholder:text-[15px] outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgba(11,122,117,0.18)] ${rtl ? "urdu !leading-normal" : ""}`}
             />
             <button
               type="button"
               aria-label={recording ? "Stop recording" : "Record a voice question"}
               onClick={toggleMic}
               disabled={transcribing}
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${
+              className={`flex h-12 w-11 shrink-0 items-center justify-center rounded-xl border sm:w-12 ${
                 recording ? "border-err bg-err text-white" : "border-line bg-white text-ink hover:border-brand"
               }`}
             >
               {transcribing ? <Loader2 size={18} className="animate-spin" /> : recording ? <Square size={15} fill="currentColor" /> : <Mic size={18} />}
             </button>
-            <button aria-label="Send" disabled={loading || !input.trim()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-brand-dark disabled:opacity-40">
+            <button aria-label="Send" disabled={loading || !input.trim()} className="flex h-12 w-11 shrink-0 items-center justify-center rounded-xl sm:w-12 bg-brand text-white transition hover:bg-brand-dark disabled:opacity-40">
               <ArrowUp size={20} strokeWidth={2.4} />
             </button>
           </form>
@@ -291,13 +292,13 @@ function Bubble({
   if (role === "user") {
     return (
       <div className="flex justify-end">
-        <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-[14.5px] text-white ${u}`}>{children}</p>
+        <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-ink px-3.5 py-2.5 text-[14.5px] text-white [overflow-wrap:anywhere] ${u}`}>{children}</p>
       </div>
     );
   }
   return (
     <div className="flex">
-      <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-paper px-4 py-2.5">
+      <div className="min-w-0 max-w-[94%] rounded-2xl rounded-bl-md bg-paper px-3.5 py-2.5 [overflow-wrap:anywhere] sm:max-w-[88%]">
         <div className={`text-[14.5px] ${u}`}>{children}</div>
         {onSpeak && (
           <button onClick={onSpeak} aria-label={speaking ? "Stop voice" : "Play voice"} className="mt-1 flex min-h-9 items-center gap-1.5 text-[12.5px] font-semibold text-brand">
