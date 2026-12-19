@@ -16,9 +16,20 @@ function isPublic(path: string) {
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  const url0 = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key0 = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url0 || !key0) {
+    // Misconfigured deploy: say so plainly instead of crashing with MIDDLEWARE_INVOCATION_FAILED.
+    if (isPublic(request.nextUrl.pathname)) return response;
+    return new NextResponse(
+      "Server is missing NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY. Add them in Vercel > Settings > Environment Variables, then redeploy.",
+      { status: 503 }
+    );
+  }
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url0,
+    key0,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),
