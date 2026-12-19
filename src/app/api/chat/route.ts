@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { groqChat } from "@/lib/ai/groq";
-import { analyticsFacts } from "@/lib/analytics";
+import { analyticsFacts, forecastFacts } from "@/lib/analytics";
 import type { Bill } from "@/lib/types";
 
 export const maxDuration = 30;
@@ -39,6 +39,7 @@ export async function POST(req: Request) {
     .order("billing_month", { ascending: false })
     .limit(500);
   const analytics = JSON.stringify(analyticsFacts((all ?? []) as unknown as Bill[])).slice(0, 14000);
+  const forecast = JSON.stringify(forecastFacts((all ?? []) as unknown as Bill[]));
   let focus: unknown = null;
   if (billId) {
     const { data } = await supabase.from("bills").select(cols).eq("id", billId).single();
@@ -61,6 +62,8 @@ If the user wants a complaint, tell them to use the "Generate Complaint" button 
 
 SPENDING ANALYTICS (all amounts in Rs., grouped by year, month and utility; "original" = bill total minus tax and extra charges; "extra" = surcharges and fees): ${analytics}
 For questions about monthly or yearly cost, tax, extra charges, a single utility (electricity, gas, water, internet), averages, highest month or comparisons, answer from SPENDING ANALYTICS. Use the exact numbers given, add them up carefully, and name the month and utility. If a month or utility has no bills in the data, say no bill was uploaded for it.
+NEXT BILL ESTIMATE (computed from past months): ${forecast}
+For "how much will my next bill be" questions, give the estimate and range from NEXT BILL ESTIMATE, name the month, and say it is an estimate that depends on usage and tariff changes. If it is null, say more months of bills are needed.
 
 CURRENT BILL (if any): ${JSON.stringify(focus)}
 RECENT BILLS: ${JSON.stringify(recent ?? [])}`;

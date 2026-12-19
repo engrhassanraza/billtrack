@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { BillTable } from "@/components/BillTable";
 import { UtilityIcon, UTILITY_COLOR } from "@/components/UtilityIcon";
 import { Composition, SpendByUtility, type ChartRow } from "@/components/AnalyticsCharts";
-import { UTILITIES, availableYears, buildYear, countable, monthKey } from "@/lib/analytics";
+import { UTILITIES, availableYears, buildYear, countable, forecastNext, monthKey } from "@/lib/analytics";
+import { ForecastCard } from "@/components/ForecastCard";
 import { monthLabel, rs } from "@/lib/format";
 import { UTILITY_LABEL, type Bill, type Utility } from "@/lib/types";
 
@@ -22,6 +23,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const only = (UTILITIES as string[]).includes(sp.u ?? "") ? (sp.u as Utility) : null;
 
   const y = buildYear(bills, year, only);
+  const forecast = forecastNext(bills, only);
   const shown: Utility[] = only ? [only] : UTILITIES;
   const href = (p: { year?: number; u?: Utility | null }) => {
     const q = new URLSearchParams();
@@ -74,6 +76,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           ))}
         </div>
       </div>
+
+      {forecast.total && (
+        <div className="mb-5">
+          <ForecastCard data={forecast} />
+        </div>
+      )}
 
       {y.totals.bills === 0 ? (
         <div className="panel mx-auto flex max-w-xl flex-col items-center gap-3 border-dashed px-6 py-14 text-center">

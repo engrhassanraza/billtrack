@@ -156,3 +156,108 @@ export function analyticsFacts(bills: Bill[]) {
     };
   });
 }
+
+/* ───────────── Next-bill estimate ───────────── */
+
+export interface Forecast {
+  utility: Utility;
+  month: string; // YYYY-MM, the month being estimated
+  estimate: number;
+  low: number;
+  high: number;
+  basedOn: number; // number of past months used
+  lastTotal: number;
+  changePct: number | null; // estimate vs the last bill
+  confidence: "low" | "medium" | "high";
+}
+
+const addMonths = (key: string, n: number) => {
+  const d = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+};
+const monthIndex = (key: string) => Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7));
+
+/**
+ * Estimates the next bill for each utility from its past months.
+ * Recent months weigh more, a straight-line trend nudges the result, and the same month last year (if known)
+ * is blended in for seasonal use such as summer electricity. The range is one standard deviation.
+ */
+export function forecastNext(bills: Bill[], only: Utility | null = null) {
+  const series = new Map<Utility, Map<string, number>>();
+  for (const b of bills) {
+    if (!countable(b) || (only && b.utility !== only)) continue;
+    const m = series.get(b.utility) ?? new Map<string, number>();
+    const k = monthKey(b);
+    m.set(k, (m.get(k) ?? 0) + Number(b.total_amount));
+    series.set(b.utility, m);
+  }
+
+  const latest = [...series.values()].flatMap((m) => [...m.keys()]).sort().at(-1) ?? null;
+  const items: Forecast[] = [];
+
+  for (const utility of UTILITIES) {
+    const m = series.get(utility);
+    if (!m || !latest) continue;
+    const keys = [...m.keys()].sort();
+    const last = keys[keys.length - 1];
+    if (monthIndex(latest) - monthIndex(last) > 2) continue; // stopped billing, nothing to estimate
+    const month = addMonths(last, 1);
+    const recent = keys.slice(-6);
+    const vals = recent.map((k) => m.get(k) ?? 0);
+    const n = vals.length;
+
+    const wsum = (n * (n + 1)) / 2;
+    const weighted = vals.reduce((t, v, i) => t + v * (i + 1), 0) / wsum;
+    let est = weighted;
+    if (n >= 3) {
+      const mx = (n - 1) / 2;
+      const my = vals.reduce((t, v) => t + v, 0) / n;
+      let num = 0;
+      let den = 0;
+      vals.forEach((v, i) => {
+        num += (i - mx) * (v - my);
+        den += (i - mx) ** 2;
+      });
+      const trend = my + (den ? num / den : 0) * (n - mx);
+      est = 0.6 * weighted + 0.4 * trend;
+    }
+    const ly = m.get(addMonths(month, -12));
+    if (ly != null) est = 0.7 * est + 0.3 * ly;
+    est = Math.min(Math.max(est, Math.min(...vals) * 0.5), Math.max(...vals) * 1.5);
+
+    const mean = vals.reduce((t, v) => t + v, 0) / n;
+    const sd = n > 1 ? Math.sqrt(vals.reduce((t, v) => t + (v - mean) ** 2, 0) / (n - 1)) : est * 0.15;
+    const band = Math.max(sd, est * 0.06);
+    const lastTotal = m.get(last) ?? 0;
+
+    items.push({
+      utility,
+      month,
+      estimate: est,
+      low: Math.max(0, est - band),
+      high: est + band,
+      basedOn: n,
+      lastTotal,
+      changePct: lastTotal > 0 ? ((est - lastTotal) / lastTotal) * 100 : null,
+      confidence: n >= 5 ? "high" : n >= 3 ? "medium" : "low",
+    });
+  }
+
+  const total = items.length
+    ? { estimate: items.reduce((t, i) => t + i.estimate, 0), low: items.reduce((t, i) => t + i.low, 0), high: items.reduce((t, i) => t + i.high, 0) }
+    : null;
+  return { items, total, month: items[0]?.month ?? null };
+}
+
+/** Next-bill estimate in the same compact form the assistant already reads. */
+export function forecastFacts(bills: Bill[]) {
+  const f = forecastNext(bills);
+  if (!f.total) return null;
+  return {
+    month: f.month,
+    total_estimate: r0(f.total.estimate),
+    range: [r0(f.total.low), r0(f.total.high)],
+    by_utility: Object.fromEntries(f.items.map((i) => [i.utility, { estimate: r0(i.estimate), range: [r0(i.low), r0(i.high)], based_on_months: i.basedOn, last_bill: r0(i.lastTotal) }])),
+    note: "Estimate from past months, not a promise. Actual bill depends on usage, taxes and tariff changes.",
+  };
+}
