@@ -29,9 +29,15 @@ export async function POST(req: Request) {
       [
         {
           role: "system",
-          content: `Write a polite, concise complaint letter to a utility provider in ${
-            parsed.data.lang === "ur" ? "Urdu" : "English"
-          }. Base it ONLY on the bill data given. Describe each flagged item as a "possible discrepancy" and request the provider to review and clarify it; do not accuse or claim certainty. Use placeholders like [Your Name], [Consumer Number], [Address], [Date] for personal details. Plain text only.`,
+          content: `Write a short, polite letter from a consumer in Pakistan to their utility provider (for example the SDO / Customer Service Office of MEPCO, LESCO, SSGC, K-Electric) in ${
+            parsed.data.lang === "ur" ? "simple Urdu (Urdu script)" : "simple English"
+          }.
+Base it ONLY on the bill data given. Never invent facts, rates or rules.
+- If the data has "anomalies", raise only those, each as a "possible issue" that you ask the office to review and explain. Do not accuse or claim certainty.
+- If there are no anomalies, do NOT call anything a discrepancy. Politely request a line-by-line explanation of the bill (units billed, subsidy, taxes, FPA, any surcharge), and written confirmation that the amount is correct.
+Money: Pakistani Rupees only. In English write "Rs. 1,482"; in Urdu write "1,482 روپے". Use one form only, never both. Show subsidies and credits as "minus Rs. 1,776", never "Rs. -1,776". Never use ₹, $, INR or PKR.
+Format (light markdown): first line "**Subject: ...**" in bold; then the greeting; then 2 short paragraphs; list the points to check as "- " bullets with the charge name in plain text and its amount in **bold**; end with a polite closing. No LaTeX, no headings, no tables. Keep it under 220 words.
+Use placeholders [Your Name], [Consumer / Reference No.], [Address], [Phone], [Date] for personal details; put them as plain lines at the top.`,
         },
         { role: "user", content: JSON.stringify(bill) },
       ],

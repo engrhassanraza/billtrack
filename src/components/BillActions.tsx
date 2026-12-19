@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Download, MessageCircle, FileWarning, X, Loader2, Copy, Check, RefreshCw, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { Markdown } from "@/components/Markdown";
 
 export function BillActions({ billId, filePath, hasAnomalies }: { billId: string; filePath: string; hasAnomalies: boolean }) {
   const router = useRouter();
@@ -14,12 +15,14 @@ export function BillActions({ billId, filePath, hasAnomalies }: { billId: string
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   async function generate(l: "en" | "ur") {
     setLang(l);
     setBusy(true);
     setError(null);
     setDraft("");
+    setEditing(false);
     try {
       const res = await fetch("/api/complaint", {
         method: "POST",
@@ -106,12 +109,28 @@ export function BillActions({ billId, filePath, hasAnomalies }: { billId: string
                 </p>
               )}
               {draft && (
-                <textarea
-                  dir={lang === "ur" ? "rtl" : "ltr"}
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  className={`h-72 w-full resize-none rounded-xl border border-line p-3 text-[14px] leading-relaxed outline-none focus:border-brand ${lang === "ur" ? "urdu" : ""}`}
-                />
+                <>
+                  <div className="mb-2 flex justify-end">
+                    <button onClick={() => setEditing((v) => !v)} className="min-h-9 text-[13px] font-semibold text-brand">
+                      {editing ? "Done editing" : "Edit text"}
+                    </button>
+                  </div>
+                  {editing ? (
+                    <textarea
+                      dir={lang === "ur" ? "rtl" : "ltr"}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      className={`h-72 w-full resize-none rounded-xl border border-line p-3 text-[14px] leading-relaxed outline-none focus:border-brand ${lang === "ur" ? "urdu" : ""}`}
+                    />
+                  ) : (
+                    <div
+                      dir={lang === "ur" ? "rtl" : "ltr"}
+                      className={`max-h-80 overflow-y-auto rounded-xl border border-line bg-paper/60 p-4 text-[14px] leading-relaxed ${lang === "ur" ? "urdu !leading-[2]" : ""}`}
+                    >
+                      <Markdown text={draft} />
+                    </div>
+                  )}
+                </>
               )}
             </div>
             <div className="flex gap-2 border-t border-line px-5 py-3">
@@ -122,7 +141,8 @@ export function BillActions({ billId, filePath, hasAnomalies }: { billId: string
                 className="btn btn-primary flex-1"
                 disabled={!draft}
                 onClick={async () => {
-                  await navigator.clipboard.writeText(draft);
+                  // plain text for email / WhatsApp: no ** markers, bullets kept as "•"
+                  await navigator.clipboard.writeText(draft.replace(/\*\*/g, "").replace(/^\s*[-*]\s+/gm, "• "));
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1500);
                 }}
