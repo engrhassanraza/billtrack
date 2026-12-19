@@ -7,7 +7,7 @@ import { CountUp, Reveal } from "@/components/motion";
 import { UtilityIcon } from "@/components/UtilityIcon";
 import type { Utility } from "@/lib/types";
 
-const CHARGES = ["Energy charges", "GST", "Fuel price adjustment", "Fixed charges", "Electricity duty", "Meter rent", "Sewerage", "Conservancy", "Late payment surcharge", "Monthly package", "Static IP"];
+const CHARGES = ["Cost of electricity", "GST", "Fuel price adjustment (FPA)", "Fixed charges", "Electricity duty", "PTV fee", "Meter rent", "Sewerage", "Conservancy", "Late payment surcharge", "Monthly package", "Advance income tax"];
 const UTILS: Utility[] = ["electricity", "gas", "water", "internet"];
 
 const STEPS = [
@@ -142,14 +142,14 @@ export default function Landing() {
                   <p className="mt-2 text-[15px] leading-relaxed text-mute">Energy, taxes, adjustments and fees pulled out one by one, so you see what each rupee is for.</p>
                 </div>
                 <div className="slip px-5 pb-10 pt-5">
-                  {[["Energy charges", "13,200"], ["Fuel adjustment", "1,000"], ["Fixed charges", "1,200"], ["GST 17%", "2,970"], ["Other", "130"]].map(([l, v]) => (
+                  {[["Cost of electricity", "9,360"], ["Fuel price adj. (FPA)", "1,248"], ["GST 18%", "1,954"], ["Fixed + other", "448"]].map(([l, v]) => (
                     <div key={l} className="ledger-row mb-2"><span>{l}</span><i className="leader" /><b>{v}</b></div>
                   ))}
                   <div className="my-3 border-t-2 border-dashed border-line" />
                   <div className="flex items-end justify-between">
                     <div>
                       <p className="eyebrow">Total</p>
-                      <p className="num text-[26px] font-semibold leading-none"><span className="mr-1 text-[13px] text-mute">Rs.</span><CountUp to={18500} /></p>
+                      <p className="num text-[26px] font-semibold leading-none"><span className="mr-1 text-[13px] text-mute">Rs.</span><CountUp to={13010} /></p>
                     </div>
                     <span className="stamp stamp-in text-brand-dark">Totals match</span>
                   </div>
@@ -218,7 +218,7 @@ export default function Landing() {
                 <h3 className="text-[22px] font-semibold">A complaint, drafted</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-mute">If something looks wrong, get a polite letter that cites your bill. You review and send it.</p>
                 <div className="mt-5 space-y-2 rounded-xl bg-paper p-4 font-mono text-[12.5px] text-mute">
-                  {["Dear Sir/Madam,", "I am writing about my April bill (Rs. 18,500).", "Listed charges add up to Rs. 17,500, a possible", "discrepancy of Rs. 1,000. Please review.", "Regards, [Your Name]"].map((l, i) => (
+                  {["Dear Sir/Madam,", "I am writing about my July bill (Rs. 13,010).", "Listed charges add up to Rs. 12,010, a possible", "discrepancy of Rs. 1,000. Please review.", "Regards, [Your Name]"].map((l, i) => (
                     <Reveal key={l} delay={i * 220}><p>{l}</p></Reveal>
                   ))}
                 </div>
@@ -287,7 +287,10 @@ export default function Landing() {
       <footer className="border-t border-line bg-white py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-[13px] text-mute">
           <Logo size={24} />
-          <p>Sample bills shown are illustrations. © {new Date().getFullYear()} BillTrack</p>
+          <div className="text-left sm:text-right">
+            <p>Sample bills shown are illustrations. © {new Date().getFullYear()} BillTrack</p>
+            <p className="mt-1 font-medium text-ink">Developed by Engr. Mohammad Hassan Raza</p>
+          </div>
         </div>
       </footer>
     </div>

@@ -27,8 +27,8 @@ export function HeroStack() {
           <Check size={14} strokeWidth={3} />
         </span>
         <span className="text-[12.5px] leading-tight">
-          <b className="block font-semibold">Energy charges read</b>
-          <span className="num text-mute">Rs. 13,200</span>
+          <b className="block font-semibold">Cost of electricity read</b>
+          <span className="num text-mute">Rs. 9,360</span>
         </span>
       </div>
 
