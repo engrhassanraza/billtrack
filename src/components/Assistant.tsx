@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, ArrowUp, Volume2, VolumeX, Sparkles, Loader2, ReceiptText } from "lucide-react";
+import { Markdown, stripMarkdown } from "@/components/Markdown";
 
 type Lang = "en" | "ur";
 interface Msg {
@@ -93,7 +94,7 @@ export function Assistant({ billId, billLabel }: { billId?: string; billLabel?: 
       return setSpeaking(null);
     }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(stripMarkdown(text));
     u.lang = lang === "ur" ? "ur-PK" : "en-US";
     const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang === "ur" ? "ur" : "en"));
     if (voice) u.voice = voice;
@@ -194,7 +195,7 @@ export function Assistant({ billId, billLabel }: { billId?: string; billLabel?: 
           </Bubble>
           {messages.map((m, i) => (
             <Bubble key={i} role={m.role} urdu={rtl} onSpeak={m.role === "assistant" ? () => speak(i, m.content) : undefined} speaking={speaking === i}>
-              {m.content}
+              {m.role === "assistant" ? <Markdown text={m.content} /> : m.content}
             </Bubble>
           ))}
           {loading && (
@@ -297,7 +298,7 @@ function Bubble({
   return (
     <div className="flex">
       <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-paper px-4 py-2.5">
-        <p className={`whitespace-pre-wrap text-[14.5px] ${u}`}>{children}</p>
+        <div className={`text-[14.5px] ${u}`}>{children}</div>
         {onSpeak && (
           <button onClick={onSpeak} aria-label={speaking ? "Stop voice" : "Play voice"} className="mt-1 flex min-h-9 items-center gap-1.5 text-[12.5px] font-semibold text-brand">
             {speaking ? <VolumeX size={15} /> : <Volume2 size={15} />} {speaking ? "Stop" : "Listen"}

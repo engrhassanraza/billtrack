@@ -17,6 +17,9 @@ function key() {
   return k;
 }
 
+/** Pakistani format: models drift to ₹ / INR / PKR; always show "Rs. 1,482". */
+const pkr = (s: string) => s.replace(/₹\s?/g, "Rs. ").replace(/\b(?:PKR|INR)\.?\s?(?=\d)/g, "Rs. ");
+
 // Groq retires models from time to time (llama-3.3-70b-versatile is gone), so try a short chain.
 const CHAT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
 
@@ -50,7 +53,7 @@ export async function groqChat(messages: ChatMessage[], opts: { temperature?: nu
     if (!res.ok) throw new Error(groqError(res.status, "chat"));
     const data = await res.json();
     const text = (data?.choices?.[0]?.message?.content as string | undefined)?.trim();
-    if (text) return text;
+    if (text) return pkr(text);
   }
   throw new Error(groqError(lastStatus, "chat"));
 }
