@@ -18,7 +18,7 @@ function key() {
 }
 
 /** Pakistani format: models drift to ₹ / INR / PKR; always show "Rs. 1,482". */
-export const pkr = (s: string) =>
+const cleanText = (s: string) =>
   s
     // LaTeX / math markup -> plain text
     .replace(/\\\[|\\\]|\\\(|\\\)|\$\$/g, "")
@@ -43,6 +43,41 @@ export const pkr = (s: string) =>
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+
+/**
+ * Models sometimes answer with a markdown table. Turn each row into one readable bullet:
+ * "| Electricity | Taxes 15.86% | 235 | long note |" -> "• Electricity – Taxes 15.86% – Rs. 235".
+ */
+function tablesToBullets(s: string): string {
+  const out: string[] = [];
+  let head: string[] | null = null;
+  for (const line of s.split("\n")) {
+    const t = line.trim();
+    if (!t.startsWith("|")) {
+      head = null;
+      out.push(line);
+      continue;
+    }
+    const cells = t.replace(/^\||\|$/g, "").split("|").map((c) => c.replace(/\*\*|__/g, "").trim());
+    if (cells.every((c) => /^:?-{2,}:?$/.test(c) || c === "")) continue; // |---|---|
+    if (!head) {
+      head = cells;
+      continue;
+    }
+    const kept = cells
+      .map((c, i) => {
+        const h = head![i] ?? "";
+        if (/mean|note|desc|explain|detail/i.test(h)) return "";
+        if (/amount|rs\b|total|price|cost/i.test(h) && /^[\d,.]+$/.test(c)) return `Rs. ${c}`;
+        return c;
+      })
+      .filter(Boolean);
+    if (kept.length) out.push(`• ${kept.join(" – ")}`);
+  }
+  return out.join("\n");
+}
+
+export const pkr = (s: string) => cleanText(tablesToBullets(s));
 
 // Groq retires models from time to time (llama-3.3-70b-versatile is gone), so try a short chain.
 const CHAT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
