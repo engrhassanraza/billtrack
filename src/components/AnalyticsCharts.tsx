@@ -22,7 +22,7 @@ const COMPOSITION = [
 ] as const;
 
 const fmt = (v: unknown) => `Rs. ${Math.round(Number(v)).toLocaleString("en-US")}`;
-const tick = (v: number) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(v));
+const tick = (v: number) => (v >= 1e6 ? `${Math.round(v / 1e5) / 10}M` : v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(v));
 
 function Frame({ title, hint, summary, children }: { title: string; hint: string; summary: string; children: React.ReactNode }) {
   return (
@@ -43,7 +43,7 @@ export function SpendByUtility({ data, utilities }: { data: ChartRow[]; utilitie
   const summary = data.filter((d) => utilities.some((u) => d[u] > 0)).map((d) => `${d.m}: ${fmt(utilities.reduce((s, u) => s + d[u], 0))}`).join(", ");
   return (
     <Frame title="Monthly spend" hint="What you paid each month, split by utility." summary={summary || "No bills this year."}>
-      <BarChart data={data} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
+      <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="#e4e9ee" />
         <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={tick} width={44} />
@@ -61,7 +61,7 @@ export function Composition({ data }: { data: ChartRow[] }) {
   const summary = data.filter((d) => d.base + d.tax + d.extra > 0).map((d) => `${d.m}: original ${fmt(d.base)}, tax ${fmt(d.tax)}, extra ${fmt(d.extra)}`).join("; ");
   return (
     <Frame title="Original, tax and extra charges" hint="How each month's bills break down." summary={summary || "No bills this year."}>
-      <BarChart data={data} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
+      <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="#e4e9ee" />
         <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={12} />
         <YAxis tickLine={false} axisLine={false} fontSize={12} tickFormatter={tick} width={44} />

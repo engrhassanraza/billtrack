@@ -5,14 +5,15 @@ import { UtilityIcon } from "@/components/UtilityIcon";
 import { dateLabel, monthLabel, rs } from "@/lib/format";
 import { UTILITY_LABEL, type Bill } from "@/lib/types";
 
-const COLS = "md:grid-cols-[minmax(150px,1.4fr)_96px_minmax(0,1.2fr)_minmax(90px,0.9fr)_112px_auto]";
+// Provider only gets its own column on wide screens; on tablets and small laptops it would be squeezed to nothing.
+const COLS = "md:grid-cols-[minmax(140px,1.4fr)_88px_minmax(80px,0.9fr)_104px_auto] xl:grid-cols-[minmax(150px,1.4fr)_96px_minmax(0,1.2fr)_minmax(90px,0.9fr)_112px_auto]";
 
 export function BillTable({ bills }: { bills: Bill[] }) {
   return (
     <div className="panel overflow-hidden">
       <div className={`hidden gap-4 border-b border-line bg-[#fafbfc] px-5 py-3 md:grid ${COLS}`}>
         {["Utility", "Period", "Provider", "Usage", "Amount"].map((h) => (
-          <span key={h} className="eyebrow">
+          <span key={h} className={`eyebrow ${h === "Provider" ? "hidden xl:block" : ""}`}>
             {h}
           </span>
         ))}
@@ -36,7 +37,7 @@ export function BillTable({ bills }: { bills: Bill[] }) {
                   </span>
                 </span>
                 <span className="hidden whitespace-nowrap text-[14px] md:block">{period}</span>
-                <span className="hidden truncate text-[14px] text-mute md:block">{b.provider ?? "—"}</span>
+                <span className="hidden truncate text-[14px] text-mute xl:block">{b.provider ?? "—"}</span>
                 <span className="num hidden whitespace-nowrap text-[13.5px] md:block">{b.units != null ? `${b.units} ${b.unit_label ?? ""}` : "—"}</span>
                 <span className="num hidden whitespace-nowrap text-[14px] font-medium md:block">{rs(b.total_amount)}</span>
                 <span className="flex flex-col items-end gap-1 md:w-[130px] md:flex-row md:items-center md:justify-between">

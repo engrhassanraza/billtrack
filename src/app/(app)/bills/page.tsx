@@ -21,7 +21,7 @@ export default async function BillsPage() {
         title="Bills"
         subtitle={bills.length ? `${bills.length} uploaded, newest first.` : "Every bill you upload is kept here."}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <BulkClean bills={bills} />
             {bills.length > 0 && <ExportCsv bills={bills} />}
             <Link href="/upload" className="btn btn-primary hidden lg:inline-flex">

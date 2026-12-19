@@ -57,6 +57,7 @@ h1, h2, h3 {
   border-radius: 16px;
 }
 
+@layer components {
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
@@ -81,7 +82,9 @@ h1, h2, h3 {
 .btn-ink:hover:not(:disabled) { background: var(--color-ink-2); }
 .btn-ghost { background: #fff; color: var(--color-ink); border: 1px solid var(--color-line); }
 .btn-ghost:hover:not(:disabled) { border-color: #c5cdd5; background: #fafbfc; }
+}
 
+@layer components {
 /* ---------- Form ---------- */
 .field {
   width: 100%;
@@ -95,6 +98,7 @@ h1, h2, h3 {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .field:focus { border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(11, 122, 117, 0.18); }
+}
 
 /* ---------- The bill slip (signature) ---------- */
 .slip {

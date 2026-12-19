@@ -84,25 +84,25 @@ export function EditBill({ bill, onClose }: { bill: Bill; onClose: () => void })
 
           <label className="block text-[13px] font-semibold">
             Provider
-            <input className="field mt-1 w-full font-normal" value={provider} onChange={(e) => setProvider(e.target.value)} placeholder="e.g. MEPCO" maxLength={120} />
+            <input className="field !px-3 mt-1 w-full font-normal" value={provider} onChange={(e) => setProvider(e.target.value)} placeholder="e.g. MEPCO" maxLength={120} />
           </label>
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-[13px] font-semibold">
               Billing month
-              <input type="month" className="field mt-1 w-full font-normal" value={month} onChange={(e) => setMonth(e.target.value)} />
+              <input type="month" className="field !px-3 mt-1 w-full font-normal" value={month} onChange={(e) => setMonth(e.target.value)} />
             </label>
             <label className="block text-[13px] font-semibold">
               Due date
-              <input type="date" className="field mt-1 w-full font-normal" value={due} onChange={(e) => setDue(e.target.value)} />
+              <input type="date" className="field !px-3 mt-1 w-full font-normal" value={due} onChange={(e) => setDue(e.target.value)} />
             </label>
             <label className="block text-[13px] font-semibold">
               Usage ({bill.unit_label || "units"})
-              <input inputMode="decimal" className="field num mt-1 w-full font-normal" value={units} onChange={(e) => setUnits(e.target.value)} />
+              <input inputMode="decimal" className="field !px-3 num mt-1 w-full font-normal" value={units} onChange={(e) => setUnits(e.target.value)} />
             </label>
             <label className="block text-[13px] font-semibold">
               Total amount (Rs.)
-              <input inputMode="decimal" className="field num mt-1 w-full font-normal" value={total} onChange={(e) => setTotal(e.target.value)} />
+              <input inputMode="decimal" className="field !px-3 num mt-1 w-full font-normal" value={total} onChange={(e) => setTotal(e.target.value)} />
             </label>
           </div>
 
@@ -112,8 +112,8 @@ export function EditBill({ bill, onClose }: { bill: Bill; onClose: () => void })
             <ul className="space-y-2">
               {rows.map((r, i) => (
                 <li key={i} className="flex items-center gap-2">
-                  <input aria-label="Charge name" className="field min-w-0 flex-1" value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} placeholder="Charge name" maxLength={80} />
-                  <input aria-label="Amount" inputMode="decimal" className="field num !w-28" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })} placeholder="0" />
+                  <input aria-label="Charge name" className="field !px-3 min-w-0 flex-1" value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} placeholder="Charge name" maxLength={80} />
+                  <input aria-label="Amount" inputMode="decimal" className="field !px-3 num !w-28" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })} placeholder="0" />
                   <button aria-label="Remove charge" onClick={() => setRows((x) => x.filter((_, j) => j !== i))} className="flex h-11 w-9 shrink-0 items-center justify-center text-mute hover:text-err">
                     <Trash2 size={16} />
                   </button>

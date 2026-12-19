@@ -102,7 +102,7 @@ export function SettingsForm({ userId, name, email, initials, avatarUrl }: { use
   const Spin = <Loader2 size={16} className="animate-spin" />;
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+    <div className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-5">
       <section className="panel p-5">
         <h2 className="mb-4 flex items-center gap-2 text-[18px] font-semibold">
           <UserRound size={18} className="text-brand" /> Profile
@@ -121,7 +121,7 @@ export function SettingsForm({ userId, name, email, initials, avatarUrl }: { use
         </div>
         <label className="block text-[13px] font-semibold">
           Full name
-          <input className="field mt-1 font-normal" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={80} autoComplete="name" />
+          <input className="field mt-1 !pl-3.5 font-normal" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={80} autoComplete="name" />
         </label>
         <div className="mt-3 flex flex-col gap-3">
           <Message note={nameNote} />
@@ -137,9 +137,9 @@ export function SettingsForm({ userId, name, email, initials, avatarUrl }: { use
         </h2>
         <label className="block text-[13px] font-semibold">
           Email address
-          <input type="email" className="field mt-1 font-normal" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} autoComplete="email" />
+          <input type="email" className="field mt-1 !pl-3.5 font-normal" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} autoComplete="email" />
         </label>
-        <p className="mt-1.5 text-[12px] text-mute">We email a confirmation link to the new address. Until you open it, you keep signing in with {email}.</p>
+        <p className="mt-1.5 text-[12px] text-mute [overflow-wrap:anywhere]">We email a confirmation link to the new address. Until you open it, you keep signing in with {email}.</p>
         <div className="mt-3 flex flex-col gap-3">
           <Message note={emailNote} />
           <button className="btn btn-primary self-start" onClick={saveEmail} disabled={busy === "email"}>
@@ -155,11 +155,11 @@ export function SettingsForm({ userId, name, email, initials, avatarUrl }: { use
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-[13px] font-semibold">
             New password
-            <input type="password" className="field mt-1 font-normal" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
+            <input type="password" className="field mt-1 !pl-3.5 font-normal" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
           </label>
           <label className="block text-[13px] font-semibold">
             Repeat new password
-            <input type="password" className="field mt-1 font-normal" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
+            <input type="password" className="field mt-1 !pl-3.5 font-normal" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
           </label>
         </div>
         <div className="mt-3 flex flex-col gap-3">

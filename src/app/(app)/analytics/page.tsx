@@ -229,9 +229,9 @@ function Chip({ href, on, dot, children }: { href: string; on: boolean; dot?: st
 
 function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="panel p-4">
+    <div className="panel min-w-0 p-3.5 sm:p-4">
       <p className="eyebrow">{label}</p>
-      <p className="num mt-1.5 text-[22px] font-semibold leading-tight lg:text-[26px]">{value}</p>
+      <p className="num mt-1.5 text-[18px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-[22px] lg:text-[19px] xl:text-[25px]">{value}</p>
       <p className="mt-1 text-[12.5px] text-mute">{note}</p>
     </div>
   );

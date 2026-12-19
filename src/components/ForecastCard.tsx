@@ -10,7 +10,7 @@ const CONF = { low: "Low confidence", medium: "Medium confidence", high: "High c
 export function ForecastCard({ data }: { data: ReturnType<typeof forecastNext> }) {
   if (!data.total || !data.month) return null;
   const { items, total, month } = data;
-  const least = items.reduce((m, i) => Math.min(m, i.basedOn), 99);
+  const most = items.reduce((m, i) => Math.max(m, i.basedOn), 0);
   return (
     <section className="panel overflow-hidden">
       <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
@@ -24,15 +24,15 @@ export function ForecastCard({ data }: { data: ReturnType<typeof forecastNext> }
             Likely {rs(total.low)} to {rs(total.high)}
           </p>
           <p className="mt-2 text-[11.5px] leading-snug text-white/50">
-            Based on your past {least} month{least === 1 ? "" : "s"} of bills. Actual bill depends on usage, taxes and tariffs.
+            Based on up to {most} month{most === 1 ? "" : "s"} of your bills. Actual bill depends on usage, taxes and tariffs.
           </p>
         </div>
-        <ul className="grid content-center gap-2 p-3 sm:grid-cols-2 sm:p-4">
+        <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-center gap-2 p-3 sm:p-4 xl:grid-cols-2">
           {items.map((i) => {
             const c = i.changePct;
             const Icon = c == null || Math.abs(c) < 2 ? Minus : c > 0 ? TrendingUp : TrendingDown;
             return (
-              <li key={i.utility} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2.5">
+              <li key={i.utility} className="flex min-w-0 items-center gap-2 sm:gap-3 rounded-xl border border-line bg-white px-3 py-2.5">
                 <UtilityIcon utility={i.utility} size={32} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13.5px] font-semibold">{UTILITY_LABEL[i.utility]}</p>

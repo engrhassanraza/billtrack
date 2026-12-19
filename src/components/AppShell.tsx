@@ -131,15 +131,15 @@ export function AppShell({
         <div className="no-print fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Account">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setSheet(false)} />
           <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-5 pb-8">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <Avatar initials={initials} url={avatarUrl} size={44} className="bg-ink text-white" />
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{name}</p>
                   <p className="truncate text-[13px] text-mute">{email}</p>
                 </div>
               </div>
-              <button aria-label="Close" onClick={() => setSheet(false)} className="flex h-11 w-11 items-center justify-center text-mute">
+              <button aria-label="Close" onClick={() => setSheet(false)} className="flex h-11 w-11 shrink-0 items-center justify-center text-mute">
                 <X size={20} />
               </button>
             </div>

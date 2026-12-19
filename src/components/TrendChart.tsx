@@ -12,7 +12,7 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
   return (
     <div role="img" aria-label={`Monthly bill trend. ${summary}`} className="h-56 w-full lg:h-64">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 10, right: 12, left: -8, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#0b7a75" stopOpacity={0.28} />
@@ -25,7 +25,7 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
             tick={{ fontSize: 12, fill: "#5b6b7b", fontFamily: "IBM Plex Mono" }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
+            tickFormatter={(v: number) => (v >= 1e6 ? `${Math.round(v / 1e5) / 10}M` : v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
             width={48}
           />
           <Tooltip

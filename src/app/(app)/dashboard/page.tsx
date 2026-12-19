@@ -106,7 +106,7 @@ export default async function Dashboard() {
             </div>
             <div>
               <p className="eyebrow">{UTILITY_LABEL[utility]}</p>
-              <p className="num text-[22px] font-semibold leading-tight lg:text-[24px]">{latest ? rs(latest.total_amount) : "—"}</p>
+              <p className="num text-[19px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-[22px] lg:text-[21px] xl:text-[24px]">{latest ? rs(latest.total_amount) : "—"}</p>
               <p className="text-[12px] text-mute">{latest ? (latest.billing_month ? monthLabel(latest.billing_month) : "Latest bill") : "No bill yet · add one"}</p>
             </div>
           </Link>

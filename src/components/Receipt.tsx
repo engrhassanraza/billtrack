@@ -68,10 +68,10 @@ export function Receipt({ bill, onInk = false, className = "" }: { bill: Bill; o
         <b>{dateLabel(bill.due_date)}</b>
       </div>
 
-      <div className="relative flex items-end justify-between gap-3">
+      <div className="relative flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Total payable</p>
-          <p className="num text-[34px] font-semibold leading-none">
+          <p className="num text-[28px] sm:text-[34px] font-semibold leading-none">
             <span className="mr-1 text-[15px] font-medium text-mute">Rs.</span>
             {bill.total_amount != null ? n(bill.total_amount) : "—"}
           </p>
