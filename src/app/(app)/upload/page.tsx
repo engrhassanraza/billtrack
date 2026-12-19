@@ -14,7 +14,7 @@ export default function UploadPage() {
   return (
     <>
       <PageHeader eyebrow="New bill" title="Upload a bill" subtitle="Pick the utility, add a photo or PDF, and we'll take it from there." />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <UploadFlow />
         <aside className="flex flex-col gap-4">
           <div className="panel p-5">

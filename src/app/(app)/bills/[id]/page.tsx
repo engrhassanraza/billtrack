@@ -63,12 +63,12 @@ export default async function BillPage({
         <StatusChip status={bill.status} />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
-        <div className="lg:sticky lg:top-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
+        <div className="min-w-0 lg:sticky lg:top-8">
           <Receipt bill={bill} className="print-in" />
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           {bill.status === "failed" && (
             <section className="panel flex flex-col gap-3 border-[#efc3bd] p-5">
               <p className="flex items-center gap-2 text-[16px] font-semibold text-err">

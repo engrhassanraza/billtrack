@@ -93,7 +93,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <Kpi label="Extra charges" value={rs(y.totals.extra)} note={`${pct(y.totals.extra)} · surcharges, fees`} />
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
             <SpendByUtility data={chart} utilities={shown} />
             <Composition data={chart} />
           </div>
@@ -101,7 +101,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           {!only && (
             <section>
               <h2 className="mb-3 text-[18px] font-semibold">By utility, {year}</h2>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {y.perUtility.map((u) => (
                   <Link key={u.utility} href={href({ u: u.utility })} className="panel flex flex-col gap-3 p-4 transition hover:border-[#c5cdd5]">
                     <div className="flex items-center gap-3">
@@ -128,7 +128,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           )}
 
           {single && single.bills > 0 && (
-            <section className="panel grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+            <section className="panel grid grid-cols-[minmax(0,1fr)] gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
               <Stat k={`${UTILITY_LABEL[single.utility]} total`} v={rs(single.total)} />
               <Stat k="Average per month" v={rs(single.avgMonthly)} />
               <Stat k="Total usage" v={single.units > 0 ? `${Math.round(single.units).toLocaleString("en-US")} ${single.unitLabel ?? "units"}` : "—"} />

@@ -113,7 +113,7 @@ export default async function Dashboard() {
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:mt-5 lg:grid-cols-3">
         <section className="panel p-5 lg:col-span-2">
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="text-[18px] font-semibold">Monthly spend</h2>
