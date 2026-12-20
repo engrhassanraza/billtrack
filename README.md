@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Open https://billtrack.corelitex.com/.
+5. **Open:** http://localhost:3000.
 
 ## Environment variables
 
@@ -42,3 +42,5 @@ Never commit `.env`. Mark API keys as Secret in Vercel.
 ## Deploy
 
 Import the repo in Vercel, add the same variables, deploy.
+
+Live Demo: https://billtrack.corelitex.com/
